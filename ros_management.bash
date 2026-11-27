@@ -187,11 +187,12 @@ __rmt_ros2_ws()
     echo $ros2_workspaces
 }
 
-# Equivalent of roscd but jumps to the source, assuming a symlink install
+# Equivalent of roscd
+# jumps to the source if a symlink install is available
 ros2cd()
 {
     local dest=$(ros2 pkg prefix $1 --share)
-    if [[ $dest == *"not found" ]]; then
+    if [[ -z $dest ]]; then
         echo "Could not find package $1"
         return
     fi
@@ -689,6 +690,7 @@ ros_zenoh()
         if [[ 1 -eq $(screen -ls | grep $screen_name | wc -l) ]]; then
             echo "[rmt] Stopping Zenoh router"
             screen -XS $screen_name kill
+            unset RMW_IMPLEMENTATION
         fi
         __rmt_prompt __CLEAN
         __rmt_add ros_zenoh
